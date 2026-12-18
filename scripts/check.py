@@ -5,9 +5,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-# One tenth of cursor/plugins@8519d086, pstack/skills/poteto-mode (o200k_base).
-MAX_BYTES = 209_223 // 10
-MAX_TOKENS = 52_299 // 10
+# Roughly one tenth of cursor/plugins@8519d086, pstack/skills/poteto-mode (209,223 bytes).
+MAX_BYTES = 20_000
 
 
 def read(path):
@@ -17,20 +16,9 @@ def read(path):
 def check_budget(mode):
     files = [p for p in mode.rglob("*") if p.is_file() and p.name != ".DS_Store"]
     size = sum(p.stat().st_size for p in files)
-    if size > MAX_BYTES:
-        raise ValueError(f"lry-mode 共 {size} 字节，超过 {MAX_BYTES} 字节上限")
-    print(f"lry-mode 合计 {size}/{MAX_BYTES} 字节")
-    if "--tokens" not in sys.argv:
-        return
-    try:
-        import tiktoken
-    except ImportError:
-        raise ValueError("--tokens 需要 tiktoken") from None
-    enc = tiktoken.get_encoding("o200k_base")
-    total = sum(len(enc.encode_ordinary(p.read_bytes().decode("utf-8"))) for p in files)
-    print(f"lry-mode 合计 {total}/{MAX_TOKENS} tokens")
-    if total > MAX_TOKENS:
-        raise ValueError("超出 token 预算")
+    if size >= MAX_BYTES:
+        raise ValueError(f"lry-mode 共 {size} 字节，需小于 {MAX_BYTES} 字节")
+    print(f"lry-mode 合计 {size}/<{MAX_BYTES} 字节")
 
 
 def check():

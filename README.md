@@ -65,10 +65,10 @@ python3 scripts/install.py --remove
 
 Cursor 和 Antigravity 插件通过 `SKILL.md` 文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
 
-**整个 `skills/lry-mode/` 目录共用一份预算。** 总字节数和静态 token 总量分别不超过 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode) 的 10%。入口和其他文件均无单独上限。优先保留跨项目通用、能改变实际决策的规则。
+**整个 `skills/lry-mode/` 目录共用一份字节预算。** 参考 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode)（209,223 字节）的约 10% 取整，目录总字节数需小于 20,000 字节，用于约束只保留跨项目通用、能改变实际决策的核心内容。入口和其他文件均无单独上限。
 
-两边都统计目录内的文件，包括配置和脚本。基准为 209,223 字节和 52,299 个 token，向下取整后限额为 20,922 字节和 5,229 个 token。token 按 `o200k_base` 逐文件计算后求和，实际对话用量随模型和加载内容而变。
+统计范围包括目录内的全部文件（含配置和脚本）。
 
-发布前同步更新三份插件清单。运行 `python3 scripts/check.py` 检查版本、入口、显式调用设置和目录大小。安装了 `tiktoken` 后，可用 `python3 scripts/check.py --tokens` 同时检查 token 预算。
+发布前同步更新三份插件清单，运行 `python3 scripts/check.py` 检查版本、入口、显式调用设置和目录大小。
 
 本仓库公开。请把私密信息、密钥和个人对话记录留在仓库之外。
