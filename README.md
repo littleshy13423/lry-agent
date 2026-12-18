@@ -20,7 +20,7 @@ Codex 的部分版本会给技能名加上插件前缀。输入 `$` 搜索 `lry-
 
 主代理先确定交付物和完成条件。调研只读，发布需要授权。
 
-如果一开始就有这项需求，代码该怎样组织？主代理据此确定核心数据结构，再委派实现。执行者先去掉相关冗余，再用最小改动实现所需逻辑。审查时，主代理还要看维护者能否轻松读懂这段代码。
+代码任务先从需求出发，确定核心数据结构和状态归属，再选择最小完整改动。比如多处都要判断订单能否取消，先看能否共用同一条业务规则。审查时，维护者应当能从调用处追到判断依据，知道哪些操作会改变结果。
 
 除小事、用户要求单独完成或无法委派的情况外，主代理会把执行工作交给子代理。独立任务并行，涉及同一处写入的任务依次进行。子代理按约定范围交付证据，不转派任务或追加验收条件。
 
@@ -59,7 +59,9 @@ python3 scripts/install.py --remove
 
 版本 `0.3.1` 的全部规则集中在 [SKILL.md](skills/lry-mode/SKILL.md)。Cursor 和 Antigravity 通过 `disable-model-invocation: true` 关闭隐式调用，Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml)。
 
-按 `o200k_base` 统计，入口最多 260 个 token，全部规则合计不超过 7 KB 和 1,600 个 token。
+**整个 `skills/lry-mode/` 目录共用一份预算。** 总字节数和静态 token 总量分别不超过 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode) 的 10%。入口和其他文件均无单独上限。优先保留跨项目通用、能改变实际决策的规则。
+
+两边都统计目录内的文件，包括配置和脚本。基准为 209,223 字节和 52,299 个 token，向下取整后限额为 20,922 字节和 5,229 个 token。token 按 `o200k_base` 逐文件计算后求和，实际对话用量随模型和加载内容而变。
 
 发布前同步更新三份插件清单。运行 `python3 scripts/check.py` 检查版本、入口、显式调用设置和目录大小。安装了 `tiktoken` 后，可用 `python3 scripts/check.py --tokens` 同时检查 token 预算。
 

@@ -5,6 +5,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+# One tenth of cursor/plugins@8519d086, pstack/skills/poteto-mode (o200k_base).
+MAX_BYTES = 209_223 // 10
+MAX_TOKENS = 52_299 // 10
 
 
 def read(path):
@@ -14,8 +17,9 @@ def read(path):
 def check_budget(mode):
     files = [p for p in mode.rglob("*") if p.is_file() and p.name != ".DS_Store"]
     size = sum(p.stat().st_size for p in files)
-    if size > 7000:
-        raise ValueError(f"lry-mode 共 {size} 字节，超过 7000 字节上限")
+    if size > MAX_BYTES:
+        raise ValueError(f"lry-mode 共 {size} 字节，超过 {MAX_BYTES} 字节上限")
+    print(f"lry-mode 合计 {size}/{MAX_BYTES} 字节")
     if "--tokens" not in sys.argv:
         return
     try:
@@ -23,10 +27,9 @@ def check_budget(mode):
     except ImportError:
         raise ValueError("--tokens 需要 tiktoken") from None
     enc = tiktoken.get_encoding("o200k_base")
-    counts = {p: len(enc.encode_ordinary(p.read_text(encoding="utf-8"))) for p in files}
-    entry, total = counts[mode / "SKILL.md"], sum(counts.values())
-    print(f"lry-mode · {size}/7000 字节 · 入口 {entry}/260 tokens · 合计 {total}/1600 tokens")
-    if entry > 260 or total > 1600:
+    total = sum(len(enc.encode_ordinary(p.read_bytes().decode("utf-8"))) for p in files)
+    print(f"lry-mode 合计 {total}/{MAX_TOKENS} tokens")
+    if total > MAX_TOKENS:
         raise ValueError("超出 token 预算")
 
 
