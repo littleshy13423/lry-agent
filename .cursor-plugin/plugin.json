@@ -1,7 +1,7 @@
 {
   "name": "lry-agent",
   "displayName": "LRY Agent",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "在 Codex、Cursor 和 Antigravity 中共用一套个人技能。",
   "skills": "./skills/"
 }

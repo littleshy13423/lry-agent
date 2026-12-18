@@ -20,6 +20,8 @@ Codex 的部分版本会给技能名加上插件前缀。输入 `$` 搜索 `lry-
 
 主代理先确定交付物和完成条件。调研只读，发布需要授权。
 
+如果一开始就有这项需求，代码该怎样组织？主代理据此确定核心数据结构，再委派实现。执行者先去掉相关冗余，再用最小改动实现所需逻辑。审查时，主代理还要看维护者能否轻松读懂这段代码。
+
 除小事、用户要求单独完成或无法委派的情况外，主代理会把执行工作交给子代理。独立任务并行，涉及同一处写入的任务依次进行。子代理按约定范围交付证据，不转派任务或追加验收条件。
 
 主代理亲自审查改动或原始来源，核实关键结果。多次尝试都失败时，先检查共同假设。达到目标后停止，由主代理给出结论并注明未确认的部分。
@@ -55,7 +57,7 @@ python3 scripts/install.py --remove
 
 ## 维护
 
-版本 `0.3.0` 的全部规则集中在 [SKILL.md](skills/lry-mode/SKILL.md)。Cursor 和 Antigravity 通过 `disable-model-invocation: true` 关闭隐式调用，Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml)。
+版本 `0.3.1` 的全部规则集中在 [SKILL.md](skills/lry-mode/SKILL.md)。Cursor 和 Antigravity 通过 `disable-model-invocation: true` 关闭隐式调用，Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml)。
 
 按 `o200k_base` 统计，入口最多 260 个 token，全部规则合计不超过 7 KB 和 1,600 个 token。
 
