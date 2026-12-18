@@ -3,12 +3,45 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def check_references(mode):
+    """Follow inline Markdown links from the skill entry, without fetching URLs."""
+    pending = [mode / "SKILL.md"]
+    seen = set()
+    while pending:
+        doc = pending.pop()
+        if doc in seen:
+            continue
+        seen.add(doc)
+        text = doc.read_text(encoding="utf-8")
+        if not text.strip():
+            raise ValueError(f"空文档 {doc.name}")
+        text = re.sub(r"```.*?```|~~~.*?~~~|`[^`\n]*`", "", text, flags=re.S)
+        for href in re.findall(r"\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)", text):
+            url = urlsplit(href.strip("<>"))
+            if url.scheme in ("http", "https", "mailto") or url.netloc and not url.scheme:
+                continue
+            relative = Path(unquote(url.path))
+            if url.scheme or relative.is_absolute():
+                raise ValueError(f"{doc.name} 请用相对路径引用 {href}")
+            if not url.path:
+                continue
+            target = (doc.parent / relative).resolve()
+            if not target.is_relative_to(mode) or not target.is_file():
+                raise ValueError(f"{doc.name} 引用越界或文件不存在 {href}")
+            if target.suffix.lower() == ".md":
+                pending.append(target)
+    for name in ("mode.md", "delegation.md", "worker.md"):
+        if (mode / "references" / name) not in seen:
+            raise ValueError(f"从 SKILL.md 无法到达 references/{name}")
 
 
 def check():
@@ -54,8 +87,7 @@ def check():
     ui = (mode / "agents/openai.yaml").read_text(encoding="utf-8")
     if "policy:\n  allow_implicit_invocation: false" not in ui:
         raise ValueError("Codex 禁止隐式调用的配置缺失")
-    if not (mode / "references/mode.md").is_file():
-        raise ValueError("缺少模式配置")
+    check_references(mode)
     for item in ("AGENTS.md", "GEMINI.md", ".cursor/rules", "rules", "hooks", "hooks.json", "mcp.json", "mcp_config.json"):
         if (ROOT / item).exists():
             raise ValueError(f"发现可能绕过显式入口的配置 {item}")
