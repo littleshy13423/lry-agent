@@ -4,7 +4,7 @@
 
 ## 使用
 
-在输入框里选择 `lry-mode`，把任务写在同一条消息中。
+在输入框的 Skill 菜单中选择 `lry-mode`，把任务写在同一条消息中。
 
 | 工具 | 示例 |
 | --- | --- |
@@ -12,23 +12,23 @@
 | Cursor | `/lry-mode 帮我梳理这个仓库的启动流程` |
 | Antigravity | `/lry-mode 帮我梳理这个仓库的启动流程` |
 
-Codex 的部分版本会给技能名加上插件前缀。输入 `$` 搜索 `lry-mode`，如果菜单显示 `lry-agent:lry-mode`，选用完整名称即可。
+部分 Codex 版本会给 Skill 名称加上插件前缀。输入 `$` 搜索 `lry-mode`，如果菜单显示 `lry-agent:lry-mode`，选用完整名称即可。
 
 **手动调用。** 客户端通过配置关闭自动调用。插件不写入常驻规则，也不保存启用状态。同一会话中，已加载的内容仍可能影响后续回答。
 
 ## 分工与验收
 
-主代理先确定交付物和完成条件。调研只读，发布需要授权。
+主 Agent 先确定交付物和完成条件。调研只读，发布需要授权。
 
 代码任务先从需求出发，确定核心数据结构和状态归属，再选择最小完整改动。比如多处都要判断订单能否取消，先看能否共用同一条业务规则。审查时，维护者应当能从调用处追到判断依据，知道哪些操作会改变结果。
 
-小事、用户要求单独完成或无法委派的任务由主代理自行处理。其余任务交给子代理，独立任务并行，同一处写入由一人负责。
+小事、用户要求单独完成或无法委派的任务由主 Agent 自行处理。其余任务交给 Subagent，独立任务并行，同一处写入由一人负责。
 
-每份任务简报写清目标、分工、读写范围、适用规则、验收方法和交付物，并附上可访问的资料路径，让子代理无需翻阅此前对话就能开工。
+每份任务简报写清目标、分工、读写范围、适用规则、验收方法和交付物，并附上可访问的资料路径，让 Subagent 无需翻阅此前对话就能开工。
 
-子代理只处理约定的任务，不转派、不追加验收条件。分析大量代码或日志后，交回关键结论和证据位置。遇到阻碍时向主代理说明，不直接打断用户。
+Subagent 只处理约定的任务，不转派、不追加验收条件。分析大量代码或日志后，交回关键结论和证据位置。遇到阻碍时向主 Agent 说明，不直接打断用户。
 
-主代理亲自核对改动或原始来源，根据证据解决分歧，判断是否需要询问用户。多次尝试都失败时，先检查共同假设。达到目标后停止，由主代理统一撰写结论并注明未确认的部分。
+主 Agent 亲自核对改动或原始来源，根据证据解决分歧，判断是否需要询问用户。多次尝试都失败时，先检查共同假设。达到目标后停止，由主 Agent 统一撰写结论并注明未确认的部分。
 
 ## 推荐安装方式
 
@@ -43,7 +43,7 @@ python3 scripts/install.py
 
 脚本为当前用户创建两个软链接。Codex 和 Antigravity 共用 `~/.agents/skills/lry-mode`，Cursor 使用 `~/.cursor/skills/lry-mode`。它们都指向 [skills/lry-mode](skills/lry-mode/)。已有同名内容时停止，不覆盖。无需管理员权限，不修改任何业务项目。
 
-安装后新建会话，从技能菜单选择入口。更新时在仓库执行 `git pull --ff-only`。移动或删除仓库前运行以下命令，仅移除指向该仓库的链接。
+安装后新建会话，从 Skill 菜单选择入口。更新时在仓库执行 `git pull --ff-only`。移动或删除仓库前运行以下命令，仅移除指向该仓库的链接。
 
 ```sh
 python3 scripts/install.py --remove
@@ -61,7 +61,9 @@ python3 scripts/install.py --remove
 
 ## 维护
 
-主入口规则在 [SKILL.md](skills/lry-mode/SKILL.md)，按需读取的任务打法在 [playbooks.md](skills/lry-mode/playbooks.md)，子代理守则在 [worker.md](skills/lry-mode/worker.md)。Cursor 和 Antigravity 插件通过文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
+入口 [SKILL.md](skills/lry-mode/SKILL.md) 定义主 Agent 的职责和工程原则。[Playbooks](skills/lry-mode/playbooks.md) 按任务类型加载。[Subagent 守则](skills/lry-mode/worker.md) 说明执行边界和交付要求。
+
+Cursor 和 Antigravity 插件通过 `SKILL.md` 文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
 
 **整个 `skills/lry-mode/` 目录共用一份预算。** 总字节数和静态 token 总量分别不超过 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode) 的 10%。入口和其他文件均无单独上限。优先保留跨项目通用、能改变实际决策的规则。
 
