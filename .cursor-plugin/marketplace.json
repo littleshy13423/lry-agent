@@ -1,0 +1,6 @@
+{
+  "name": "lry-plugins",
+  "plugins": [
+    { "name": "lry-agent", "source": "./" }
+  ]
+}
