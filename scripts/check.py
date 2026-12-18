@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,36 +11,23 @@ def read(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def check_references(mode):
-    """Follow inline Markdown links from the skill entry, without fetching URLs."""
-    pending = [mode / "SKILL.md"]
-    seen = set()
-    while pending:
-        doc = pending.pop()
-        if doc in seen:
-            continue
-        seen.add(doc)
-        text = doc.read_text(encoding="utf-8")
-        if not text.strip():
-            raise ValueError(f"空文档 {doc.name}")
-        text = re.sub(r"```.*?```|~~~.*?~~~|`[^`\n]*`", "", text, flags=re.S)
-        for href in re.findall(r"\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)", text):
-            url = urlsplit(href.strip("<>"))
-            if url.scheme in ("http", "https", "mailto") or url.netloc and not url.scheme:
-                continue
-            relative = Path(unquote(url.path))
-            if url.scheme or relative.is_absolute():
-                raise ValueError(f"{doc.name} 请用相对路径引用 {href}")
-            if not url.path:
-                continue
-            target = (doc.parent / relative).resolve()
-            if not target.is_relative_to(mode) or not target.is_file():
-                raise ValueError(f"{doc.name} 引用越界或文件不存在 {href}")
-            if target.suffix.lower() == ".md":
-                pending.append(target)
-    for name in ("mode.md", "delegation.md", "worker.md"):
-        if (mode / "references" / name) not in seen:
-            raise ValueError(f"从 SKILL.md 无法到达 references/{name}")
+def check_budget(mode):
+    files = [p for p in mode.rglob("*") if p.is_file() and p.name != ".DS_Store"]
+    size = sum(p.stat().st_size for p in files)
+    if size > 7000:
+        raise ValueError(f"lry-mode 共 {size} 字节，超过 7000 字节上限")
+    if "--tokens" not in sys.argv:
+        return
+    try:
+        import tiktoken
+    except ImportError:
+        raise ValueError("--tokens 需要 tiktoken") from None
+    enc = tiktoken.get_encoding("o200k_base")
+    counts = {p: len(enc.encode_ordinary(p.read_text(encoding="utf-8"))) for p in files}
+    entry, total = counts[mode / "SKILL.md"], sum(counts.values())
+    print(f"lry-mode · {size}/7000 字节 · 入口 {entry}/260 tokens · 合计 {total}/1600 tokens")
+    if entry > 260 or total > 1600:
+        raise ValueError("超出 token 预算")
 
 
 def check():
@@ -79,7 +65,7 @@ def check():
             raise ValueError(f"缺少技能描述 {skill.name}")
         names.append(skill.name)
     if names != ["lry-mode"]:
-        raise ValueError("只允许注册 lry-mode，其他流程请放到该入口的 references/ 下")
+        raise ValueError("只允许注册 lry-mode")
     mode = ROOT / "skills/lry-mode"
     meta = (mode / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[1]
     if meta.splitlines().count("disable-model-invocation: true") != 1:
@@ -87,7 +73,7 @@ def check():
     ui = (mode / "agents/openai.yaml").read_text(encoding="utf-8")
     if "policy:\n  allow_implicit_invocation: false" not in ui:
         raise ValueError("Codex 禁止隐式调用的配置缺失")
-    check_references(mode)
+    check_budget(mode)
     for item in ("AGENTS.md", "GEMINI.md", ".cursor/rules", "rules", "hooks", "hooks.json", "mcp.json", "mcp_config.json"):
         if (ROOT / item).exists():
             raise ValueError(f"发现可能绕过显式入口的配置 {item}")
