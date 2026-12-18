@@ -61,7 +61,7 @@ python3 scripts/install.py --remove
 
 ## 维护
 
-入口 [SKILL.md](skills/lry-mode/SKILL.md) 定义主 Agent 的职责和工程原则。[Playbooks](skills/lry-mode/playbooks.md) 按任务类型加载。[Subagent 守则](skills/lry-mode/worker.md) 说明执行边界和交付要求。
+入口 [SKILL.md](skills/lry-mode/SKILL.md) 定义主 Agent 的职责和工程原则。[playbooks/](skills/lry-mode/playbooks/) 按任务类型按需加载单个流程文件。[Subagent 守则](skills/lry-mode/worker.md) 说明执行边界和交付要求。
 
 Cursor 和 Antigravity 插件通过 `SKILL.md` 文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
 
