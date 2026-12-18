@@ -14,7 +14,7 @@
 
 Codex 的部分版本会给技能名加上插件前缀。输入 `$` 搜索 `lry-mode`，如果菜单显示 `lry-agent:lry-mode`，选用完整名称即可。
 
-**只对本次请求生效。** 引用命令、询问用法或在之前的消息中调用过，都不会激活模式。插件不注册常驻规则、启动钩子或后台服务。
+**手动调用。** 客户端通过配置关闭自动调用。插件不写入常驻规则，也不保存启用状态。同一会话中，已加载的内容仍可能影响后续回答。
 
 ## 分工与验收
 
@@ -57,7 +57,7 @@ python3 scripts/install.py --remove
 
 ## 维护
 
-版本 `0.3.1` 的全部规则集中在 [SKILL.md](skills/lry-mode/SKILL.md)。Cursor 和 Antigravity 通过 `disable-model-invocation: true` 关闭隐式调用，Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml)。
+版本 `0.3.1` 的工作规则集中在 [SKILL.md](skills/lry-mode/SKILL.md) 正文。Cursor 和 Antigravity 插件通过文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
 
 **整个 `skills/lry-mode/` 目录共用一份预算。** 总字节数和静态 token 总量分别不超过 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode) 的 10%。入口和其他文件均无单独上限。优先保留跨项目通用、能改变实际决策的规则。
 

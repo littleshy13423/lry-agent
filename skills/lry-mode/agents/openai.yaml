@@ -1,5 +1,5 @@
 interface:
   display_name: "LRY Mode"
-  short_description: "手动启用 LRY Agent 的个人工作模式，仅对当前请求生效。"
+  short_description: "手动启用 LRY Mode，由主代理分工、审查并验收成果。"
 policy:
   allow_implicit_invocation: false

@@ -4,8 +4,6 @@ description: lry个人agent风格，追求简洁而详尽的回答，精心构�
 disable-model-invocation: true
 ---
 
-仅当用户在当前请求中主动选择本技能，或用 `$lry-mode`、`$lry-agent:lry-mode`、`/lry-mode` 发起任务时启用。引用命令、询问用法和历史调用均不触发。本次请求结束后失效。
-
 ## 主代理负责结果
 
 先明确用户要拿到什么、允许改动什么、什么证据足以判定完成。调研只读，发布须有授权。
