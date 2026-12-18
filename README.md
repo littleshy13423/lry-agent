@@ -1,72 +1,54 @@
 # LRY Agent
 
-面向 **Codex、Cursor 和 Antigravity** 的个人插件。三个客户端使用同一份 [skills/](skills/) 源码。初始版本只包含 [lry-help](skills/lry-help/SKILL.md)，用于确认插件是否加载、查看已有技能。后续按需添加工作流。
+一套个人插件，供 **Codex、Cursor 和 Antigravity** 共用。推荐为当前系统用户全局安装一次。任何项目都能调用，日常对话默认不启用。
 
-## 试用
+## 使用
 
-以下本地命令在克隆后的仓库根目录执行。安装后新建会话，选择 `lry-help`，询问“LRY Agent 目前提供哪些技能？”。
+在输入框里选择 `lry-mode`，把任务写在同一条消息中。
 
-### Codex
+| 工具 | 示例 |
+| --- | --- |
+| Codex | `$lry-mode 帮我梳理这个仓库的启动流程` |
+| Cursor | `/lry-mode 帮我梳理这个仓库的启动流程` |
+| Antigravity | `/lry-mode 帮我梳理这个仓库的启动流程` |
 
-```sh
-codex plugin marketplace add "$PWD"
-codex plugin add lry-agent@lry-plugins
-codex plugin list --marketplace lry-plugins
-```
+**只对本次请求生效。** 单独调用入口可以检查安装。询问命令用法、在代码块里提到命令或发送普通消息，都不启用模式。客户端可索引入口名称与简介。工作偏好和流程只有显式调用后才读取。插件不注册常驻规则、启动钩子或后台服务。
 
-在会话里输入 `$` 搜索 `lry-help`。插件索引见 [marketplace.json](.agents/plugins/marketplace.json)。
+## 推荐安装方式
 
-### Cursor
-
-使用支持从仓库导入插件的 Cursor 版本时，选择本仓库根目录中的 [插件清单](.cursor-plugin/plugin.json)。也可以只在一个项目里试用技能。在该项目的 `.cursor/skills/` 下为需要的技能建立软链接。以下为 macOS 和 Linux 示例，已有同名目录时不做修改。
+在 macOS 或 Linux 上，将仓库克隆到长期保留的位置。已经克隆时，进入仓库根目录执行后两条命令即可。需要 Python 3.9 或更高版本，无第三方依赖。
 
 ```sh
-project="/path/to/project"
-if [ -d "$project" ]; then
-  dest="$project/.cursor/skills"
-  mkdir -p "$dest"
-  for skill in "$PWD"/skills/*; do
-    name=$(basename "$skill")
-    if [ -f "$skill/SKILL.md" ] && [ ! -e "$dest/$name" ] && [ ! -L "$dest/$name" ]; then
-      ln -s "$skill" "$dest/$name"
-    fi
-  done
-fi
+git clone https://github.com/littleshy13423/lry-agent.git
+cd lry-agent
+python3 scripts/install.py --dry-run
+python3 scripts/install.py
 ```
 
-将示例路径换成已有项目路径。在会话中输入 `/` 搜索技能名。链接指向本地仓库，请勿将个人机器的绝对路径提交到其他项目。
+脚本为当前用户创建两个软链接。Codex 和 Antigravity 共用 `~/.agents/skills/lry-mode`，Cursor 使用 `~/.cursor/skills/lry-mode`。它们都指向 [skills/lry-mode](skills/lry-mode/)。已有同名内容时停止，不覆盖。无需管理员权限，不修改任何业务项目。
 
-### Antigravity
-
-已安装 `agy` 时可使用本地插件命令。
+安装后新建会话，从技能菜单选择入口。更新时在仓库执行 `git pull --ff-only`。移动或删除仓库前运行以下命令，仅移除指向该仓库的链接。
 
 ```sh
-agy plugin validate .
-agy plugin install "$PWD"
+python3 scripts/install.py --remove
 ```
 
-也可按[官方插件说明](https://antigravity.google/docs/plugins)将完整插件放在目标工作区的 `.agents/plugins/lry-agent/`。插件清单见 [plugin.json](.antigravity-plugin/plugin.json)。
+## 通过插件管理器安装
 
-## 新增技能
+偏好使用客户端插件管理器时，可按需选择下表中的安装方式。每个客户端选一种安装方式即可，避免出现重复入口。
 
-在 `skills/` 下建立与技能同名的文件夹。比如 `skills/lry-review/SKILL.md` 可以这样写。
+| 客户端 | 用户级安装 |
+| --- | --- |
+| Codex | 运行 `codex plugin marketplace add littleshy13423/lry-agent`，再运行 `codex plugin add lry-agent@lry-plugins` |
+| Cursor | 从支持自定义插件的管理界面导入本仓库。清单见 [.cursor-plugin/plugin.json](.cursor-plugin/plugin.json)。也可使用上面的全局安装脚本 |
+| Antigravity | 使用 `agy plugin install https://github.com/littleshy13423/lry-agent`，见[官方插件文档](https://antigravity.google/docs/plugins) |
 
-```markdown
----
-name: lry-review
-description: "用户请求检查当前改动的回归风险时使用。"
----
+## 扩展这个框架
 
-检查本次改动和相关用例。先说明可以复现的风险，附文件位置和复现步骤。
-只审查，不改动文件。
-```
+首版只提供一个入口，暂不指定技术栈和开发流程。
 
-这段示例尚未注册。新增技能无需逐个平台修改清单。若客户端缓存了已安装版本，发布更新时同步三个清单的版本号并刷新安装。
+- [SKILL.md](skills/lry-mode/SKILL.md) 负责显式激活。Cursor 和 Antigravity 使用 `disable-model-invocation: true`，Codex 通过 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 关闭隐式调用。
+- [references/mode.md](skills/lry-mode/references/mode.md) 记录激活后的偏好。新增工作流时，将文档放在同一目录，在模式配置里写明何时读取。保持单一入口，避免独立技能绕过激活条件。
+- 运行 `python3 scripts/check.py` 检查三端清单、版本、入口和显式调用设置。发布新版本时同步更新三份插件清单。
 
-## 检查框架
-
-```sh
-python3 scripts/check.py
-```
-
-脚本只使用 Python 标准库，检查插件名、版本一致性、索引、技能目录与基本字段。运行通过后，仍需在目标客户端确认新技能的触发效果。公开仓库只存可公开的技能与示例。个人资料和密钥应保留在插件目录之外。
+本仓库公开。请把私密信息、密钥和个人对话记录留在仓库之外。

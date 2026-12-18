@@ -45,8 +45,20 @@ def check():
         if not re.search(r"^description: +\S", header, re.M):
             raise ValueError(f"缺少技能描述 {skill.name}")
         names.append(skill.name)
-    if not names:
-        raise ValueError("未发现任何技能")
+    if names != ["lry-mode"]:
+        raise ValueError("只允许注册 lry-mode，其他流程请放到该入口的 references/ 下")
+    mode = ROOT / "skills/lry-mode"
+    meta = (mode / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[1]
+    if meta.splitlines().count("disable-model-invocation: true") != 1:
+        raise ValueError("Cursor 与 Antigravity 需要显式激活设置")
+    ui = (mode / "agents/openai.yaml").read_text(encoding="utf-8")
+    if "policy:\n  allow_implicit_invocation: false" not in ui:
+        raise ValueError("Codex 禁止隐式调用的配置缺失")
+    if not (mode / "references/mode.md").is_file():
+        raise ValueError("缺少模式配置")
+    for item in ("AGENTS.md", "GEMINI.md", ".cursor/rules", "rules", "hooks", "hooks.json", "mcp.json", "mcp_config.json"):
+        if (ROOT / item).exists():
+            raise ValueError(f"发现可能绕过显式入口的配置 {item}")
     print(f"lry-agent {versions.pop()} · Codex / Cursor / Antigravity · {', '.join(names)}")
 
 
