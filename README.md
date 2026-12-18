@@ -61,7 +61,7 @@ python3 scripts/install.py --remove
 
 ## 维护
 
-版本 `0.3.1` 的工作规则集中在 [SKILL.md](skills/lry-mode/SKILL.md) 正文。Cursor 和 Antigravity 插件通过文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
+主入口规则在 [SKILL.md](skills/lry-mode/SKILL.md)，按需读取的任务打法在 [playbooks.md](skills/lry-mode/playbooks.md)，子代理守则在 [worker.md](skills/lry-mode/worker.md)。Cursor 和 Antigravity 插件通过文件头的 `disable-model-invocation: true` 关闭自动调用。Codex 使用 [agents/openai.yaml](skills/lry-mode/agents/openai.yaml) 中的 `policy.allow_implicit_invocation: false`。
 
 **整个 `skills/lry-mode/` 目录共用一份预算。** 总字节数和静态 token 总量分别不超过 [poteto-mode 固定版本](https://github.com/cursor/plugins/tree/8519d086ddfcc39141ee186d63fb30f27e30f4fb/pstack/skills/poteto-mode) 的 10%。入口和其他文件均无单独上限。优先保留跨项目通用、能改变实际决策的规则。
 
