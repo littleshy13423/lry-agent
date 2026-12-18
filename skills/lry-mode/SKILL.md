@@ -1,6 +1,6 @@
 ---
 name: lry-mode
-description: 显式调用时，由主代理分工并亲自验收。
+description: lry个人agent风格，追求简洁而详尽的回答，精心构思子代理，行文严谨精炼，代码简单明了
 disable-model-invocation: true
 ---
 
